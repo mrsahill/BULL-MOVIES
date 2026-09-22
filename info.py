@@ -75,7 +75,7 @@ PAYMENT_URL = environ.get('PAYMENT_URL', 'https://t.me/Phantom_Devil')
 SUPPORT_USERNAME = environ.get('SUPPORT_USERNAME', 'https://t.me/Phantom_Devil')
 UPI_ID = environ.get('UPI_ID', OWNER_UPI_ID)
 UPI_NAME = environ.get('UPI_NAME', 'Movie Hunt Zone')
-PREMIUM_TRIAL_COUNT = int(environ.get('PREMIUM_TRIAL_COUNT', '3'))
+PREMIUM_TRIAL_COUNT = int(environ.get('PREMIUM_TRIAL_COUNT', '1'))
 
 STAR_PREMIUM_PLANS = {
     10: "7day",
