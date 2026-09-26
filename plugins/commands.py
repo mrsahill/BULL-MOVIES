@@ -340,7 +340,7 @@ async def start(client, message):
                 reply_markup = InlineKeyboardMarkup(buttons)
                 caption = (
                     "🚫 <b>Daily Download Limit Reached!</b>\n\n"
-                    "📦 Free users can download only <b>3 files</b> every 24 hours.\n\n"
+                    "📦 Free users can download only <b>1 file</b> every 24 hours.\n\n"
                     "💎 <b>Upgrade to Premium for unlimited downloads or complete verification via GPLink.</b>\n\n"
                     "<blockquote>💎 <b>PREMIUM PLANS</b> 💎</blockquote>\n"
                     f"⚡ <b>1 Day</b> — ₹{PLAN_1_DAY_PRICE}\n"
@@ -462,7 +462,7 @@ async def start(client, message):
                             ]
                             caption = (
                                 "🚫 <b>Daily Download Limit Reached!</b>\n\n"
-                                "📦 Free users can download only <b>3 files</b> every 24 hours.\n\n"
+                                "📦 Free users can download only <b>1 file</b> every 24 hours.\n\n"
                                 "💎 <b>Upgrade to Premium for unlimited downloads or complete verification via GPLink.</b>\n\n"
                                 "<blockquote>💎 <b>PREMIUM PLANS</b> 💎</blockquote>\n"
                                 f"⚡ <b>1 Day</b> — ₹{PLAN_1_DAY_PRICE}\n"
