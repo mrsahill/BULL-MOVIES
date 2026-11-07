@@ -66,10 +66,10 @@ QR_CODE = environ.get('QR_CODE', 'https://i.ibb.co/9HCkrZp3/x.jpg')    # QR code
 OWNER_UPI_ID = environ.get('OWNER_UPI_ID', 'phantombot@ptaxis')    # Owner UPI ID for payments
 
 # Premium Plans Prices & Links
-PLAN_1_DAY_PRICE = environ.get('PLAN_1_DAY_PRICE', '5')
-PLAN_5_DAYS_PRICE = environ.get('PLAN_5_DAYS_PRICE', '12')
-PLAN_15_DAYS_PRICE = environ.get('PLAN_15_DAYS_PRICE', '25')
-PLAN_30_DAYS_PRICE = environ.get('PLAN_30_DAYS_PRICE', '39')
+PLAN_1_DAY_PRICE = environ.get('PLAN_1_DAY_PRICE', '10')
+PLAN_5_DAYS_PRICE = environ.get('PLAN_5_DAYS_PRICE', '25')
+PLAN_15_DAYS_PRICE = environ.get('PLAN_15_DAYS_PRICE', '45')
+PLAN_30_DAYS_PRICE = environ.get('PLAN_30_DAYS_PRICE', '70')
 
 PAYMENT_URL = environ.get('PAYMENT_URL', 'https://t.me/Phantom_Devil')
 SUPPORT_USERNAME = environ.get('SUPPORT_USERNAME', 'https://t.me/Phantom_Devil')
