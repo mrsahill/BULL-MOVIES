@@ -366,10 +366,10 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 
     PREMIUM_TEXT = """<b>💎 PREMIUM PLANS 💎</b>
 
-⚡ <b>1 Day</b> — ₹5
-🔥 <b>5 Days</b> — ₹12
-💥 <b>15 Days</b> — ₹25
-🏆 <b>30 Days</b> — ₹39
+⚡ <b>1 Day</b> — ₹10
+🔥 <b>5 Days</b> — ₹25
+💥 <b>15 Days</b> — ₹45
+🏆 <b>30 Days</b> — ₹70
 
 •─────•─────────•─────•
 ‼️ ᴍᴜꜱᴛ ꜱᴇɴᴅ ꜱᴄʀᴇᴇɴꜱʜᴏᴛ ᴀꜰᴛᴇʀ ᴘᴀʏᴍᴇɴᴛ.
@@ -431,10 +431,10 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 
 <blockquote>💎 <b>PREMIUM PLANS</b> 💎</blockquote>
 
-⚡ <b>1 Day</b> — ₹5
-🔥 <b>5 Days</b> — ₹12
-💥 <b>15 Days</b> — ₹25
-🏆 <b>30 Days</b> — ₹39
+⚡ <b>1 Day</b> — ₹10
+🔥 <b>5 Days</b> — ₹25
+💥 <b>15 Days</b> — ₹45
+🏆 <b>30 Days</b> — ₹70
 
 •─────•─────────•─────•
 
