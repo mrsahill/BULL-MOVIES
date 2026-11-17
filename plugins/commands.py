@@ -373,9 +373,11 @@ async def start(client, message):
 
         async def check_and_apply_premium_trial(client, message):
             user_id = message.from_user.id
-            if await db.has_premium_access(user_id):
+            premium_config = await db.get_premium_settings((await client.get_me()).id)
+            if not premium_config['enabled'] or await db.has_premium_access(user_id):
                 return True
-            trials = await db.get_premium_trial(user_id)
+            total_trials = premium_config['trial_limit']
+            trials = await db.get_premium_trial(user_id, total_trials)
             if trials <= 0:
                 btn = InlineKeyboardMarkup([
                     [InlineKeyboardButton("💎 Buy Premium", callback_data="buy_info")],
@@ -394,8 +396,7 @@ async def start(client, message):
                 )
                 return False
 
-            remaining = await db.reduce_premium_trial(user_id)
-            total_trials = PREMIUM_TRIAL_COUNT
+            remaining = await db.reduce_premium_trial(user_id, total_trials)
             if remaining == total_trials - 1:
                 msg = (
                     "🎉 <b>Welcome!</b>\n\n"
@@ -423,7 +424,8 @@ async def start(client, message):
         # Now, await the file details task
         files_ = await file_details_task
 
-        if files_ and is_premium_movie(files_[0].file_name):
+        premium_config = await db.get_premium_settings((await client.get_me()).id)
+        if premium_config['enabled'] and files_ and is_premium_movie(files_[0].file_name):
             if not await check_and_apply_premium_trial(client, message):
                 return
 
@@ -432,7 +434,7 @@ async def start(client, message):
                 files = temp.GETALL.get(file_id)
                 if not files:
                     return await message.reply('<b><i>ɴᴏ ꜱᴜᴄʜ ꜰɪʟᴇ ᴇxɪꜱᴛꜱ !</b></i>')
-                if any(is_premium_movie(f.file_name) for f in files):
+                if premium_config['enabled'] and any(is_premium_movie(f.file_name) for f in files):
                     if not await check_and_apply_premium_trial(client, message):
                         return
                 filesarr = []
@@ -801,6 +803,8 @@ async def settings(client, message):
               ],[
                 InlineKeyboardButton("👥 ᴏᴘᴇɴ ʜᴇʀᴇ 👥", callback_data=f"opnsetgrp#{grp_id}")
               ]]
+        if user_id in ADMINS:
+            btn.append([InlineKeyboardButton("💎 PREMIUM MOVIE SETTINGS", callback_data="pms_open")])
         await message.reply_text(
                 text="<b>ᴡʜᴇʀᴇ ᴅᴏ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴏᴘᴇɴ ꜱᴇᴛᴛɪɴɢꜱ ᴍᴇɴᴜ ? ⚙️</b>",
                 reply_markup=InlineKeyboardMarkup(btn),
@@ -813,6 +817,8 @@ async def settings(client, message):
         if not connected_groups:
             return await message.reply_text("Nᴏ Cᴏɴɴᴇᴄᴛᴇᴅ Gʀᴏᴜᴘs Fᴏᴜɴᴅ .")
         group_list = []
+        if user_id in ADMINS:
+            group_list.append([InlineKeyboardButton("💎 PREMIUM MOVIE SETTINGS", callback_data="pms_open")])
         for group in connected_groups:
             try:
                 Chat = await client.get_chat(group)
@@ -826,6 +832,78 @@ async def settings(client, message):
                     "ᴜꜱᴇ /reload ɪɴ ᴛʜᴀᴛ ɢʀᴏᴜᴘ ᴀɴᴅ ɪᴛ ᴡɪʟʟ ᴀᴘᴘᴇᴀʀ ʜᴇʀᴇ.",
                     reply_markup=InlineKeyboardMarkup(group_list)
                 )
+
+
+async def _premium_settings_markup(client):
+    bot_id = (await client.get_me()).id
+    config = await db.get_premium_settings(bot_id)
+    status = "🟢 ON" if config['enabled'] else "🔴 OFF"
+    rows = [
+        [InlineKeyboardButton(f"💎 Premium Movies: {status}", callback_data="pms_toggle")],
+        [InlineKeyboardButton("Free trial limit", callback_data="pms_noop")],
+        [
+            InlineKeyboardButton(f"{'✅ ' if config['trial_limit'] == n else ''}{n}", callback_data=f"pms_limit_{n}")
+            for n in range(1, 6)
+        ],
+        [
+            InlineKeyboardButton(f"{'✅ ' if config['trial_limit'] == n else ''}{n}", callback_data=f"pms_limit_{n}")
+            for n in range(6, 11)
+        ],
+        [InlineKeyboardButton("🔄 Refresh", callback_data="pms_refresh"),
+         InlineKeyboardButton("✖ Close", callback_data="pms_close")]
+    ]
+    text = (
+        "<b>⚙️ PREMIUM MOVIE SETTINGS</b>\n\n"
+        f"<b>Premium System:</b> {status}\n"
+        f"<b>Free Premium Movie Trial:</b> {config['trial_limit']}\n\n"
+        "When OFF, premium-movie trial restrictions are bypassed. "
+        "Paid subscription plans and daily download limits remain unchanged."
+    )
+    return text, InlineKeyboardMarkup(rows)
+
+
+@Client.on_message(filters.command("premium_settings") & filters.user(ADMINS))
+async def premium_settings_command(client, message):
+    if message.chat.type != enums.ChatType.PRIVATE:
+        return await message.reply_text("Please use /premium_settings in the bot's private chat.")
+    text, markup = await _premium_settings_markup(client)
+    await message.reply_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+
+
+@Client.on_callback_query(filters.regex(r"^pms_") & filters.user(ADMINS))
+async def premium_settings_callback(client, query):
+    data = query.data
+    bot_id = (await client.get_me()).id
+    if data == "pms_open":
+        text, markup = await _premium_settings_markup(client)
+        await query.message.reply_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+        return await query.answer()
+    elif data == "pms_toggle":
+        config = await db.get_premium_settings(bot_id)
+        await db.update_premium_enabled(bot_id, not config['enabled'])
+        await query.answer("Premium Movie System updated.")
+    elif data.startswith("pms_limit_"):
+        try:
+            limit = int(data.rsplit("_", 1)[1])
+            if not 1 <= limit <= 10:
+                raise ValueError
+            await db.update_premium_trial_limit(bot_id, limit)
+            await query.answer(f"Free trial limit set to {limit}.")
+        except (ValueError, TypeError):
+            return await query.answer("Invalid limit.", show_alert=True)
+    elif data == "pms_noop":
+        return await query.answer("Choose a limit from 1 to 10.")
+    elif data == "pms_close":
+        await query.message.delete()
+        return await query.answer()
+    else:
+        await query.answer()
+    text, markup = await _premium_settings_markup(client)
+    try:
+        await query.message.edit_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+    except Exception:
+        pass
+
 
 @Client.on_message(filters.command('reload'))
 async def connect_group(client, message):
