@@ -400,21 +400,26 @@ class Database:
             {"id": user_id}, {"$set": {"expiry_time": None}}
         )
 
-    async def get_premium_trial(self, user_id):
+    async def get_premium_trial(self, user_id, total_trials=None):
         user_id = int(user_id)
+        total_trials = int(total_trials or PREMIUM_TRIAL_COUNT)
         user_data = await self.get_user(user_id)
         if not user_data:
-            return PREMIUM_TRIAL_COUNT
-        return user_data.get("premium_trial_remaining", PREMIUM_TRIAL_COUNT)
+            return total_trials
+        return int(user_data.get("premium_trial_remaining", total_trials))
 
-    async def reduce_premium_trial(self, user_id):
+    async def reduce_premium_trial(self, user_id, total_trials=None):
         user_id = int(user_id)
-        current = await self.get_premium_trial(user_id)
+        total_trials = int(total_trials or PREMIUM_TRIAL_COUNT)
+        current = await self.get_premium_trial(user_id, total_trials)
         if current > 0:
             new_count = current - 1
             await self.users.update_one(
                 {"id": user_id},
-                {"$set": {"premium_trial_remaining": new_count}},
+                {"$set": {
+                    "premium_trial_total": total_trials,
+                    "premium_trial_remaining": new_count
+                }},
                 upsert=True
             )
             return new_count
@@ -459,6 +464,37 @@ class Database:
             {'$set': {setting_key: value}}, 
             upsert=True
         )
+
+    async def get_premium_settings(self, bot_id):
+        enabled = await self.get_bot_setting(bot_id, 'PREMIUM_MOVIES_ENABLED', True)
+        trial_limit = await self.get_bot_setting(bot_id, 'PREMIUM_TRIAL_LIMIT', PREMIUM_TRIAL_COUNT)
+        try:
+            trial_limit = max(1, min(10, int(trial_limit)))
+        except (TypeError, ValueError):
+            trial_limit = PREMIUM_TRIAL_COUNT
+        return {'enabled': bool(enabled), 'trial_limit': trial_limit}
+
+    async def update_premium_enabled(self, bot_id, enabled):
+        await self.update_bot_setting(bot_id, 'PREMIUM_MOVIES_ENABLED', bool(enabled))
+
+    async def update_premium_trial_limit(self, bot_id, new_limit):
+        new_limit = max(1, min(10, int(new_limit)))
+        # Preserve the number of trials already consumed by each user.
+        cursor = self.users.find({'premium_trial_remaining': {'$exists': True}})
+        async for user in cursor:
+            old_total = int(user.get('premium_trial_total', PREMIUM_TRIAL_COUNT))
+            old_remaining = int(user.get('premium_trial_remaining', old_total))
+            used = max(0, old_total - old_remaining)
+            new_remaining = max(0, new_limit - used)
+            await self.users.update_one(
+                {'_id': user['_id']},
+                {'$set': {
+                    'premium_trial_total': new_limit,
+                    'premium_trial_remaining': new_remaining
+                }}
+            )
+        await self.update_bot_setting(bot_id, 'PREMIUM_TRIAL_LIMIT', new_limit)
+
 
     async def connect_group(self, group_id, user_id):
         user= await self.connection.find_one({'_id': user_id})
