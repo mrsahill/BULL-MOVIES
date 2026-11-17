@@ -886,10 +886,11 @@ async def cb_handler(client: Client, query: CallbackQuery):
         if not files:
             return await query.answer("File not found.", show_alert=True)
         file = files[0]
-        if is_premium_movie(file.file_name):
+        premium_config = await db.get_premium_settings((await client.get_me()).id)
+        if premium_config['enabled'] and is_premium_movie(file.file_name):
             is_premium = await db.has_premium_access(query.from_user.id)
             if not is_premium:
-                trials = await db.get_premium_trial(query.from_user.id)
+                trials = await db.get_premium_trial(query.from_user.id, premium_config['trial_limit'])
                 if trials <= 0:
                     btn = InlineKeyboardMarkup([
                         [InlineKeyboardButton("💎 Buy Premium", callback_data="buy_info")],
