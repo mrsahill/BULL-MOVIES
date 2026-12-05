@@ -30,7 +30,7 @@ script.MOVIE_UPDATE_NOTIFY_TXT = """
 
 {episodes}
 
-<blockquote><b>⚡ Powered by - <a href=\"https://t.me/MovieHuntZone\">Movie Hunt Zone</a></b></blockquote>
+<blockquote><b>⚡ Powered by - <a href=\"https://telegram.me/BuLLMoviesNeT\">@𝐁𝐮𝐋𝐋𝐌𝐨𝐯𝐢𝐞𝐬𝐍𝐞𝐓</a></b></blockquote>
 
 <b>🕒 {date}</b>
 """
