@@ -306,13 +306,7 @@ Nᴀᴍᴇ : {}
 
 Mᴇꜱꜱᴀɢᴇ : <b>{}</b>"""
     
-    CAPTION = """  <a href="https://t.me/+AOjcHxBEowBhYTRl">
-<b>{file_name}</b></a
-
-<b><blockquote>𝙿𝚘𝚠𝚎𝚛e𝚍 𝙱𝚢 ➥ <a href="https://t.me/MovieHuntZone">
-𝐔𝐏𝐃𝐀𝐓𝐄 CHANNEL
-</a></blockquote></b><b><blockquote>𝙿𝚘𝚠𝚎𝚛e𝚍 𝙱𝚢 ➥ <a href="https://t.me/+SzLcULYfU8s4OTM1">
-@𝐌𝐎𝐕𝐈𝐄 𝐑𝐄𝐐𝐔𝐄𝐒𝐓 𝐆𝐑𝐎𝐔𝐏</a></blockquote></b>"""
+    CAPTION = """<b><a href="https://t.me/+oxT_mZAXID9kMWNl">{file_caption}</a></b>\n\n<b> <a href="https://telegram.me/BuLLMoviesNeT"><blockquote>🏆 𝐉𝐎𝐈𝐍 𝐓𝐆:- 『@𝐁𝐮𝐋𝐋𝐌𝐨𝐯𝐢𝐞𝐬𝐍𝐞𝐓』</a></b><blockquote>"""
     
     MOVIE_UPDATE_NOTIFY_TXT = """
 <blockquote><b>📥 NEW FILE ADDED ✅</b></blockquote>
